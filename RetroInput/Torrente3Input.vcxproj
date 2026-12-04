@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{50f1177e-2e2b-46c5-9de0-d6804ba0c50e}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType><PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'!='Debug'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>Torrente3Input</TargetName>
+    <OutDir>$(ProjectDir)bin\Torrente3\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\Torrente3\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard><WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_USRDLL;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link><SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Games\Torrente3\GameHooks.cpp" />
+    <ClCompile Include="Games\Torrente3\Prompts.cpp" /><ClCompile Include="Core\ButtonImages.cpp" />
+    <ClCompile Include="DualSense.cpp" /><ClCompile Include="DualShock4.cpp" />
+    <ClCompile Include="Shield.cpp" /><ClCompile Include="Backbone.cpp" />
+    <ClCompile Include="Vx2.cpp" /><ClCompile Include="JoyCon.cpp" />
+    <ClInclude Include="Games\Torrente3\InputMapping.h" /><ClInclude Include="Games\Torrente3\Prompts.h" /><ClInclude Include="Games\Torrente3\MenuMap.h" /><ClInclude Include="Games\Torrente3\PromptText.h" />
+    <ClInclude Include="Games\Torrente3\MenuPrompts.h" />
+    <ClInclude Include="ControllerSelector.h" />
+  </ItemGroup>
+  <ItemGroup><ResourceCompile Include="ButtonImages.rc" /></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

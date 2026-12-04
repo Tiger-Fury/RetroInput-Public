@@ -62,3 +62,7 @@ Close the game and download the updated package for your game, or build the upda
 ## Uninstalling
 
 Remove the game DLL and the loader files added during installation. Preserve other game fixes and shared components.
+
+### Torrente 3: The Protector
+
+See the [Torrente 3 page](TORRENTE3.md) for its fix pack, optional Spanish add-on, controls, compatibility and component credits. Build `RetroInput/Torrente3Input.vcxproj` as **Release | Win32**. Existing display setups can update only `Torrente3Input.asi` and add its INI if absent. Close the game before replacing files.
