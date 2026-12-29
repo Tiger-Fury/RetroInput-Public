@@ -1,19 +1,35 @@
-# Torrente 3: The Protector - RetroInput v1.1.0
+# Torrente 3: The Protector - RetroInput v1.1.1
 
-[Downloads and checksums](https://github.com/Tiger-Fury/RetroInput-Public/releases/tag/torrente3-v1.1.0)
+[Downloads and checksums](https://github.com/Tiger-Fury/RetroInput-Public/releases/tag/torrente3-v1.1.1)
 
 Controller support, console-style prompts and configurable pedestrian/world fixes
 for the analyzed English PC executable. The optional Spanish language add-on keeps
 that executable and works with the same adapter.
 
+## What is new in v1.1.1
+
+- Reversed both right-stick map pan axes for the expected controller direction.
+- Disabled the controller-driven mouse pointer in the Profile and Tasks screens,
+  preserving native menu selection and confirmation.
+- Fixed Y/Triangle carrying through from menu cancellation into gameplay.
+  Release the button before pressing it again to use a door or exit a vehicle.
+- Enabled 8x MSAA through the bundled DXWrapper configuration for smoother edges,
+  including shadows. This does not replace the game's shadow geometry.
+- Save naming remains mouse-only by design, as the native input screen does not
+  support keyboard or controller navigation.
+
+I tested the controller fixes and graphics setting on the English game on
+29 December 2026. Thanks to CatalonianPunIntended for the feedback in
+[issue #1](https://github.com/Tiger-Fury/RetroInput-Public/issues/1).
+
 ## Downloads and installation
 
-- **RetroInput-Torrente-3-v1.1.0-Fix-Pack-Win32.zip**: RetroInput plus the tested
+- **RetroInput-Torrente-3-v1.1.1-Fix-Pack-Win32.zip**: RetroInput plus the tested
   DXWrapper, Ultimate ASI Loader and AlphaYellow widescreen fix, their settings,
   credits and licence notices.
-- **Torrente-3-Spanish-Language-Pack-v0.1-Test1.zip**: optional Spanish text,
+- **[Torrente-3-Spanish-Language-Pack-v0.1-Test1.zip](https://github.com/Tiger-Fury/RetroInput-Public/releases/tag/torrente3-v1.1.0)**: optional Spanish text,
   menu/font assets, voices and videos, with a separate installer and uninstaller.
-  This remains a partially tested language conversion; it does not contain an EXE.
+  This remains the unchanged, separately available, partially tested language conversion; it does not contain an EXE.
 
 Close the game before changing files. Back up any files with matching names first.
 For a fresh English installation, copy the fix pack's eight DLL/ASI/INI files
@@ -29,7 +45,10 @@ versions used in testing, not a requirement to overwrite another working setup.
 
 The tested stack uses `dinput8.dll` for ASI loading and `d3d8.dll` as the DXWrapper
 stub. DXWrapper's own plugin loading is disabled to avoid loading the same ASI
-twice. The supplied DXWrapper configuration enables D3D8-to-D3D9 and a 60 FPS cap.
+twice. The supplied DXWrapper configuration enables D3D8-to-D3D9, a 60 FPS cap
+and 8x MSAA. For existing setups, edit `AntiAliasing` under `[d3d9]` in `dxwrapper.ini`
+without replacing your other settings. Use 4 or 0 if 8 causes compatibility or
+performance problems.
 The widescreen fix uses desktop resolution, FOV factor 1.0 and leaves intro-video
 skipping disabled; RetroInput adds manual Start-button skipping where allowed.
 
@@ -66,8 +85,10 @@ Keyboard/mouse: **hold B to block while unarmed**; release to stop. Requires
 on-foot gameplay and game focus. Avoid assigning another native action to B.
 
 Menus: **A/Cross Select**, **Y/Triangle Back**, **X/Square Delete Game**.
-Left stick/D-pad navigate; the pointer is frozen in save/load lists while using
-the controller. Map: right stick pans, left stick up/down zooms, Y/Triangle exits.
+Left stick/D-pad navigate; the controller-driven pointer is frozen in the save/load,
+Profile and Tasks lists. Save naming requires a mouse. Map: right stick pans,
+left stick up/down zooms, Y/Triangle exits. Release Y/Triangle after closing
+a menu before pressing it again for a gameplay action.
 The native P inventory screen retains the game's location restrictions.
 Dialogue prompts use **A/Cross Accept**, **X/Square More Info** and
 **X/Square Cancel/Close**, according to the active dialogue screen.
@@ -112,15 +133,15 @@ Reference executable SHA-256:
 Other executable builds have not been validated. The Spanish add-on uses this
 same English executable, not the Spanish executable or its protection software.
 
-The owner confirmed on-foot/driving/steering, menus/map, blocking, fork/suitcase/
+I confirmed on-foot/driving/steering, menus/map, blocking, fork/suitcase/
 unarmed tracking, crosshair alignment, keyboard B blocking, Select-icon spacing,
 dialogue X close, Start video skip and the world changes in gameplay on
-2026-12-04. In the Spanish test installation the owner also confirmed controls,
+2026-12-04. In the Spanish test installation I also confirmed controls,
 the dialogue encountered so far, Accept/More Info/Cancel icons and the remaining
 translated controller-prompt substitutions. This does not verify every Spanish
 mission, cinematic, voice line, minigame or save/load scenario.
 
-The final source also includes behavior-preserving cleanup of camera state, foreground checks and UI input processing. That cleanup build passed the automated checks; it has not received a separate gameplay retest.
+The v1.1.1 build retains the earlier cleanup. I tested the map axes, Profile and Tasks navigation, and Y-button release gate in the English test installation. The Spanish add-on has not been separately retested with this update. All eight focused tests passed.
 
 Eight focused test suites cover controls, map/menu geometry, fonts, English and
 Spanish prompt substitution, unsupported-host rejection, camera math, world-hook
@@ -129,7 +150,7 @@ weapons, missions, Windows versions or controller models. Rumble and motion
 controls are not implemented.
 
 Packaged RetroInput ASI SHA-256:
-`94F4FE67E2A204407B84C7615AAFD3098E5D097EEAF257FFCEAE9954EF13BB34`.
+`8ED6521C182AC060BC0723D7EBE97EDF322B469664247615E68148AD8DD0C588`.
 
 ## Credits and bundled components
 
@@ -138,7 +159,7 @@ credit for their work; RetroInput does not claim authorship of these fixes.
 
 | Component | Author / credit | Bundled version and files | Original project |
 |---|---|---|---|
-| RetroInput Torrente 3 adapter and integration | Tiger-Fury | v1.1.0, `Torrente3Input.asi` and INI | [RetroInput](https://github.com/Tiger-Fury/RetroInput-Public) |
+| RetroInput Torrente 3 adapter and integration | Tiger-Fury | v1.1.1, `Torrente3Input.asi` and INI | [RetroInput](https://github.com/Tiger-Fury/RetroInput-Public) |
 | DXWrapper and D3D8 stub | **Elisha Riedlinger / elishacloud** and contributors | 1.9.8700.25, `dxwrapper.dll`, `d3d8.dll` and INI | [DXWrapper](https://github.com/elishacloud/dxwrapper) |
 | D3D8-to-D3D9 translation used by DXWrapper | **Patrick Mours / crosire** and contributors | Included in DXWrapper | [d3d8to9](https://github.com/crosire/d3d8to9) |
 | Ultimate ASI Loader | **ThirteenAG** and contributors | 9.7.4 Win32, `dinput8.dll` | [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader) |

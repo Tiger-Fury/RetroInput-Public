@@ -134,4 +134,49 @@ int main()
     for (unsigned offset = 0xF4; offset <= 0x1E0; offset += 4)
         assert(state[offset / 4] == 17);
     assert(buffer.front() == 17 && buffer.back() == 17);
+
+    // Cancel/menu -> gameplay: release Y before it can activate Use or exit
+    // a vehicle. Menu cancellation and every other button remain unchanged.
+    MenuCancelGate gate;
+    pad = {}; pad.wButtons = XINPUT_GAMEPAD_Y;
+    auto sample = [&](Context context) {
+        const auto filtered = gate.Filter(pad, context);
+        Apply(state, filtered, context);
+        ApplyUiOverlay(state, filtered, context);
+        return filtered;
+    };
+    sample(Context::OnFoot);
+    assert(value(Action::Use) == 1); // ordinary fresh gameplay press
+    pad = {}; sample(Context::OnFoot);
+    pad.wButtons = XINPUT_GAMEPAD_Y;
+    sample(Context::Menu);
+    assert(value(Action::Cancel) == 1 && value(Action::Use) == 0);
+    sample(Context::Menu);
+    assert(value(Action::Cancel) == 1);
+    pad.wButtons |= XINPUT_GAMEPAD_A;
+    pad.sThumbLX = 32767;
+    for (auto context : {Context::OnFoot, Context::OnFootFork, Context::Vehicle}) {
+        const auto filtered = sample(context);
+        assert(value(Action::Use) == 0 && value(Action::Cancel) == 0);
+        assert((filtered.wButtons & XINPUT_GAMEPAD_A) && filtered.sThumbLX == 32767);
+    }
+    pad = {}; sample(Context::OnFoot);
+    assert(value(Action::Use) == 0);
+    pad.wButtons = XINPUT_GAMEPAD_Y; sample(Context::OnFoot);
+    assert(value(Action::Use) == 1 && value(Action::Cancel) == 1);
+    pad = {}; sample(Context::OnFoot);
+    pad.wButtons = XINPUT_GAMEPAD_Y; sample(Context::Map);
+    assert(value(Action::Cancel) == 1 && value(Action::Use) == 0);
+    sample(Context::OnFoot);
+    assert(value(Action::Use) == 0 && value(Action::Cancel) == 0);
+    pad = {}; sample(Context::OnFoot);
+    pad.wButtons = XINPUT_GAMEPAD_Y; sample(Context::Vehicle);
+    assert(value(Action::Use) == 1); // fresh Y still exits vehicle
+    // Releasing Y while still in a menu clears the gate.
+    sample(Context::Menu); pad = {}; sample(Context::Menu);
+    pad.wButtons = XINPUT_GAMEPAD_Y; sample(Context::OnFoot);
+    assert(value(Action::Use) == 1);
+    for (unsigned offset = 0xF4; offset <= 0x1E0; offset += 4)
+        assert(state[offset / 4] == 17);
+    assert(buffer.front() == 17 && buffer.back() == 17);
 }

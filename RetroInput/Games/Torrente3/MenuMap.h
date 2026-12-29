@@ -53,6 +53,40 @@ inline bool IsSaveLoadMenu(void* manager) {
     }
     return false;
 }
+// Identify list-style screens using exact visible widgets of the expected
+// types in the same enabled native record, not shared tab/button names.
+inline bool HasVisibleMenuPair(void* manager, const char* firstName, int firstType,
+    const char* secondName, int secondType) {
+    if (!manager) return false;
+    const int menus = MenuField<int>(manager, 0x88);
+    auto records = MenuField<unsigned char*>(manager, 0x8C);
+    if (!records || menus <= 0 || menus > 128) return false;
+    for (int m = 0; m < menus; ++m) {
+        auto record = records + m * 0x34;
+        if (!record[0x22]) continue;
+        const int count = MenuField<int>(record, 0x28);
+        auto elements = MenuField<unsigned char*>(record, 0x30);
+        if (!elements || count <= 0 || count > 2048) continue;
+        bool first = false, second = false;
+        for (int i = 0; i < count; ++i) {
+            auto element = elements + i * 0x90;
+            if (!element[0x0C]) continue;
+            const int type = MenuField<int>(element, 4);
+            const char* name = MenuField<const char*>(element, 0);
+            if (!name) continue;
+            if (type == firstType && !strcmp(name, firstName)) first = true;
+            if (type == secondType && !strcmp(name, secondName)) second = true;
+            if (first && second) return true;
+        }
+    }
+    return false;
+}
+inline bool IsProfileMenu(void* manager) {
+    return HasVisibleMenuPair(manager, "punteria", 2, "compra punteria", 2);
+}
+inline bool IsTasksMenu(void* manager) {
+    return HasVisibleMenuPair(manager, "cabecera tarea", 4, "area banda seleccion tarea 1", 13);
+}
 struct MapLimits { float minZoom, maxZoom, minX, maxX, minY, maxY, worldWidth, worldHeight; };
 inline bool UpdateMapView(MapView& map, const MapLimits& limits,
     const XINPUT_GAMEPAD& pad, float elapsedSeconds, int width, int height) {
@@ -66,11 +100,12 @@ inline bool UpdateMapView(MapView& map, const MapLimits& limits,
     const float ly = Axis(pad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
     if (!rx && !ry && !ly) return false;
     map.zoom = (std::clamp)(map.zoom + ly * dt * 0.65f, limits.minZoom, limits.maxZoom);
-    // Same world-space direction and zoom compensation as native mouse drag,
-    // without moving the pointer or setting either mouse-button action.
-    map.x = (std::clamp)(map.x - rx * dt * 900 * limits.worldWidth / width / map.zoom,
+    // Update the map offset directly with zoom compensation, without moving
+    // the pointer or setting mouse-button actions. Reverse both right-stick
+    // pan axes relative to the original mapping (public issue #1 follow-up).
+    map.x = (std::clamp)(map.x + rx * dt * 900 * limits.worldWidth / width / map.zoom,
         limits.minX, limits.maxX);
-    map.y = (std::clamp)(map.y + ry * dt * 900 * limits.worldHeight / height / map.zoom,
+    map.y = (std::clamp)(map.y - ry * dt * 900 * limits.worldHeight / height / map.zoom,
         limits.minY, limits.maxY);
     return true;
 }

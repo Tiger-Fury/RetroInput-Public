@@ -22,7 +22,8 @@ bool installed = false;
 wchar_t logPath[MAX_PATH] = {};
 bool cursorWarped = false;
 void* activeMapWidget = nullptr;
-bool activeSaveLoadMenu = false;
+bool activeListMenu = false;
+RetroInput::Torrente3::MenuCancelGate menuCancelGate;
 
 void MoveMap(const XINPUT_GAMEPAD& pad, HWND window)
 {
@@ -144,14 +145,16 @@ WORD PollVideoButtons()
 bool ReadContext(float* state, RetroInput::Torrente3::Context& context)
 {
     activeMapWidget = nullptr;
-    activeSaveLoadMenu = false;
+    activeListMenu = false;
     __try {
         const auto game = *reinterpret_cast<const uintptr_t*>(0x00761AE8);
         if (!game) return false;
         const auto owner = *reinterpret_cast<const uintptr_t*>(game + 0x220);
         if (!owner || reinterpret_cast<uintptr_t>(state) != owner + 0x50) return false;
-        activeSaveLoadMenu = RetroInput::Torrente3::IsSaveLoadMenu(
-            *reinterpret_cast<void* const*>(owner + 0x240));
+        auto menuManager = *reinterpret_cast<void* const*>(owner + 0x240);
+        activeListMenu = RetroInput::Torrente3::IsSaveLoadMenu(menuManager) ||
+            RetroInput::Torrente3::IsProfileMenu(menuManager) ||
+            RetroInput::Torrente3::IsTasksMenu(menuManager);
         // This flag covers several UI screens. Inspect the visible map widget.
         if (*reinterpret_cast<const BYTE*>(owner + 0xC19)) {
             activeMapWidget = RetroInput::Torrente3::FindMapWidget(
@@ -213,7 +216,12 @@ void __stdcall InjectTorrenteInput(float* state)
     const bool focused = IsGameForeground(foreground);
     const bool takeover = !focused || PhysicalInput();
     auto selected = selector.Poll(takeover);
-    if (selected.type) VideoSkip::FilterGameplayStart(selected.gamepad);
+    if (selected.type) {
+        VideoSkip::FilterGameplayStart(selected.gamepad);
+        // Keep the release gate across temporary focus/device-selection loss.
+        // Only a real selected-controller sample with Y released clears it.
+        selected.gamepad = menuCancelGate.Filter(selected.gamepad, context);
+    }
     RetroInput::Torrente3::Prompts::SetInput(selected.type, context == RetroInput::Torrente3::Context::Vehicle,
         selected.gamepad.wButtons);
     static int previousController = -1;
@@ -242,7 +250,7 @@ void __stdcall InjectTorrenteInput(float* state)
     }
     RetroInput::Torrente3::Apply(state, selected.gamepad, context);
     InjectTorrenteCamera(state, context);
-    if (context == RetroInput::Torrente3::Context::Menu && !activeSaveLoadMenu)
+    if (context == RetroInput::Torrente3::Context::Menu && !activeListMenu)
         MoveMenuCursor(foreground, selected.gamepad);
     else if (context == RetroInput::Torrente3::Context::Map)
         MoveMap(selected.gamepad, foreground);
@@ -250,7 +258,7 @@ void __stdcall InjectTorrenteInput(float* state)
     // while a controlled entity still exists (pause, map and inventory).
     // Do not infer pause from the presence/absence of a gameplay entity.
     RetroInput::Torrente3::ApplyUiOverlay(state, selected.gamepad, context);
-    if (activeSaveLoadMenu && context == RetroInput::Torrente3::Context::Menu)
+    if (activeListMenu && context == RetroInput::Torrente3::Context::Menu)
         RetroInput::Torrente3::FreezeListPointer(state);
 
 }

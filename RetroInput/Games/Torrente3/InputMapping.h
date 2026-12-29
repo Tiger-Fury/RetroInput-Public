@@ -7,6 +7,23 @@
 
 namespace RetroInput::Torrente3 {
 enum class Context { Menu, OnFoot, Vehicle, Map, OnFootFork };
+// A controller Y/Triangle press consumed by a menu remains a UI action
+// until a real release is observed. Filter only Y in gameplay; other inputs
+// and native keyboard/mouse samples are untouched.
+class MenuCancelGate {
+public:
+    XINPUT_GAMEPAD Filter(XINPUT_GAMEPAD pad, Context context) {
+        const bool held = (pad.wButtons & XINPUT_GAMEPAD_Y) != 0;
+        if (!held) awaitingRelease_ = false;
+        else if (context == Context::Menu || context == Context::Map)
+            awaitingRelease_ = true;
+        else if (awaitingRelease_)
+            pad.wButtons &= static_cast<WORD>(~XINPUT_GAMEPAD_Y);
+        return pad;
+    }
+private:
+    bool awaitingRelease_ = false;
+};
 inline constexpr unsigned ForkWeaponType = 0x10;
 inline constexpr unsigned SuitcaseWeaponType = 0x11;
 
